@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Manager — Skills</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="skills" data-title="Task Manager — Skills" data-icon="monitor" data-width="880" data-height="580"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+  (function () {
+    const { $, $$, esc, icon, i16 } = OS, S = SITE, W = OS.primary;
+    const procs = S.skills.map((s, i) => ({ ...s, pid: 1000 + ((i * 7919 + 313) % 8000) }));
+    const avg = Math.round(procs.reduce((a, p) => a + p.level, 0) / procs.length);
+    W.body.innerHTML = `
+      <div class="menubar"><span>File</span><span>View</span><span>Help</span></div>
+      <div class="tm-top">
+        <div class="tm-stats">
+          <div><span>Processes:</span><b>${procs.length}</b></div>
+          <div><span>CPU:</span><b class="tm-cpu">${avg}%</b></div>
+          <div><span>Memory:</span><b class="tm-mem">${procs.reduce((a, p) => a + p.years, 0)} yrs</b></div>
+        </div>
+        <canvas class="tm-graph" height="70"></canvas>
+      </div>
+      <div class="toolbar"><input class="field tm-filter" placeholder="Filter processes..." aria-label="Filter skills" style="flex:1;max-width:320px"><span style="flex:1"></span><button class="tbtn" data-act="kill" title="Kill selected process">${i16('kill')} Kill</button></div>
+      <div class="tm-table-wrap"><table class="tm-table">
+        <thead><tr><th data-k="proc">Task</th><th data-k="pid">PID</th><th data-k="cat">Group</th><th data-k="years">Exp.</th><th data-k="level" class="sorted">CPU (skill)</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="tm-detail">Select a process to see details. Click column headers to sort.</div>`;
+
+    const tbody = $('tbody', W.body), detail = $('.tm-detail', W.body), filter = $('.tm-filter', W.body);
+    let sortKey = 'level', asc = false, selected = null;
+    function render() {
+      const q = filter.value.toLowerCase();
+      const rows = procs.filter(p => (p.proc + p.name + p.cat).toLowerCase().includes(q))
+        .sort((a, b) => (typeof a[sortKey] === 'number' ? a[sortKey] - b[sortKey] : String(a[sortKey]).localeCompare(b[sortKey])) * (asc ? 1 : -1));
+      tbody.innerHTML = rows.map(p => `<tr data-pid="${p.pid}" class="${selected === p.pid ? 'sel' : ''}" tabindex="0">
+        <td><span class="tm-proc"><span class="ico-wrap">${icon('terminal')}</span>${esc(p.proc)} <span style="color:var(--muted)">— ${esc(p.name)}</span></span></td>
+        <td class="tm-num">${p.pid}</td><td>${esc(p.cat)}</td><td class="tm-num">${p.years} yr${p.years === 1 ? '' : 's'}</td>
+        <td><span class="tm-bar"><i><b style="width:${p.level}%"></b></i><span class="tm-num" style="width:36px">${p.level}%</span></span></td></tr>`).join('');
+      $$('th', W.body).forEach(th => { th.classList.toggle('sorted', th.dataset.k === sortKey); th.classList.toggle('asc', th.dataset.k === sortKey && asc); });
+    }
+    function pick(pid) {
+      selected = pid; const p = procs.find(x => x.pid === pid);
+      $$('tr[data-pid]', tbody).forEach(r => r.classList.toggle('sel', +r.dataset.pid === pid));
+      detail.innerHTML = `<b>${esc(p.name)}</b> &nbsp;·&nbsp; process <code>${esc(p.proc)}</code> (PID ${p.pid}) &nbsp;·&nbsp; ${esc(p.cat)} &nbsp;·&nbsp; ${p.level}% · ${p.years} year${p.years === 1 ? '' : 's'}<br>${esc(p.note)}`;
+    }
+    $('thead', W.body).addEventListener('click', e => {
+      const th = e.target.closest('th'); if (!th) return;
+      if (sortKey === th.dataset.k) asc = !asc; else { sortKey = th.dataset.k; asc = th.dataset.k === 'proc' || th.dataset.k === 'cat'; }
+      render();
+    });
+    tbody.addEventListener('click', e => { const r = e.target.closest('tr'); if (r) pick(+r.dataset.pid); });
+    tbody.addEventListener('keydown', e => { const r = e.target.closest('tr'); if (r && e.key === 'Enter') pick(+r.dataset.pid); });
+    const kill = () => {
+      const p = procs.find(x => x.pid === selected);
+      if (!p) return OS.dialog({ title: 'Task Manager', icon: 'info', message: 'Select a process first.' });
+      OS.dialog({ title: 'Kill process', icon: 'error', message: `Are you sure you want to send the KILL signal to <b>${esc(p.proc)}</b> (PID ${p.pid})?`, buttons: [
+        { label: 'Cancel' },
+        { label: 'Kill', action: () => setTimeout(() => OS.dialog({ title: 'Error', icon: 'error', message: `Failed to kill <b>${esc(p.proc)}</b>: Operation not permitted.<br><small>Skills, once learned, are hard to kill.</small>` }), 150) },
+      ] });
+    };
+    $('[data-act="kill"]', W.body).addEventListener('click', kill);
+    tbody.addEventListener('contextmenu', e => {
+      const r = e.target.closest('tr'); if (!r) return; e.preventDefault(); pick(+r.dataset.pid);
+      OS.menuAt(e.clientX, e.clientY, [{ label: 'Stop', icon: 'kill', action: kill }, { label: 'Terminate', icon: 'kill', action: kill }, { label: 'Kill', icon: 'kill', action: kill }, '-', { label: 'Priority: Very High', icon: 'star', disabled: true }]);
+    });
+    filter.addEventListener('input', render);
+    render();
+
+    /* live graph */
+    const cv = $('.tm-graph', W.body), ctx = cv.getContext('2d');
+    const cpu = Array(120).fill(avg), mem = Array(120).fill(avg - 12);
+    function draw() {
+      cv.width = cv.clientWidth; const w = cv.width, hh = cv.height;
+      ctx.clearRect(0, 0, w, hh);
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+      for (let y = 0; y <= 4; y++) { ctx.beginPath(); ctx.moveTo(0, y * hh / 4 + .5); ctx.lineTo(w, y * hh / 4 + .5); ctx.stroke(); }
+      [[mem, '#b46cff', 'rgba(180,108,255,.08)'], [cpu, '#5c9dff', 'rgba(54,123,240,.22)']].forEach(([data, line, fill]) => {
+        ctx.beginPath(); data.forEach((v, i) => { const x = i / (data.length - 1) * w, y = hh - v / 100 * hh; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.lineTo(w, hh); ctx.lineTo(0, hh); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      });
+    }
+    setInterval(() => {
+      cpu.shift(); cpu.push(Math.max(5, Math.min(98, cpu[cpu.length - 1] + (Math.random() * 14 - 7) + (avg - cpu[cpu.length - 1]) * .1)));
+      mem.shift(); mem.push(Math.max(5, Math.min(95, mem[mem.length - 1] + (Math.random() * 4 - 2))));
+      $('.tm-cpu', W.body).textContent = Math.round(cpu[cpu.length - 1]) + '%';
+      draw();
+    }, 800);
+    draw();
+  })();
+  </script>
+</body>
+</html>

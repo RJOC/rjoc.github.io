@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writeups — Web Browser</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="writeups" data-title="Writeups — Web Browser" data-icon="browser" data-width="1000" data-height="640"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+  (function () {
+    const { $, $$, esc, i16 } = OS, S = SITE, W = OS.primary;
+    W.el.classList.add('app-browser');
+    W.body.innerHTML = `
+      <div class="br-tabs"><div class="br-tab">${i16('network')}<span class="br-title"></span><button class="ed-x" aria-label="Close tab">${i16('close')}</button></div><button class="tbtn" title="New tab" disabled>${i16('plus')}</button></div>
+      <div class="br-nav">
+        <button class="tbtn" data-act="back" title="Back">${i16('left')}</button>
+        <button class="tbtn" data-act="fwd" title="Forward">${i16('right')}</button>
+        <button class="tbtn" data-act="reload" title="Reload">${i16('reload')}</button>
+        <button class="tbtn" data-act="home" title="Home">${i16('home')}</button>
+        <div class="br-url">${i16('lock')}<span></span></div>
+        <button class="tbtn" title="Bookmark this page">${i16('star')}</button>
+        <button class="tbtn" title="Menu">${i16('menu')}</button>
+      </div>
+      <div class="br-bookmarks">
+        <a href="writeups.html" data-internal>${i16('bookmark')}Writeups</a>
+        <a href="files.html?path=~/Projects">${i16('folder')}Projects</a>
+        ${S.bookmarks.map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${i16('external')}${esc(b.name)}</a>`).join('')}
+      </div>
+      <div class="br-view"></div>`;
+    const view = $('.br-view', W.body), urlEl = $('.br-url span', W.body), titleEl = $('.br-title', W.body);
+    $('.ed-x', W.body).addEventListener('click', () => W.close());
+
+    function render() {
+      const slug = new URLSearchParams(location.search).get('post');
+      const post = S.writeups.find(p => p.slug === slug);
+      urlEl.textContent = location.href;
+      if (post) {
+        titleEl.textContent = post.title;
+        W.setTitle(`${post.title} — Web Browser`);
+        view.innerHTML = `<div class="site"><a class="back-link" href="writeups.html" data-nav="">← cd ../writeups</a>
+          <article><div class="meta">${esc(post.date)} · ${S.owner}</div><h1>${esc(post.title)}</h1>
+          <div>${post.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>${post.body}</article></div>`;
+      } else {
+        titleEl.textContent = 'Writeups';
+        W.setTitle('Writeups — Web Browser');
+        const posts = [...S.writeups].sort((a, b) => b.date.localeCompare(a.date));
+        view.innerHTML = `<div class="site">
+          <header class="site-head"><h1><b>$</b> ls ~/writeups</h1><p>CTF writeups, lab notes and research by ${esc(S.owner)}.</p></header>
+          ${posts.map(p => `<a class="post-card" href="writeups.html?post=${encodeURIComponent(p.slug)}" data-nav="${esc(p.slug)}">
+            <div class="meta">${esc(p.date)}</div><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p>
+            <div style="margin-top:10px">${p.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div></a>`).join('')}
+        </div>`;
+      }
+      view.scrollTop = 0;
+    }
+    function nav(slug) {
+      const url = slug ? 'writeups.html?post=' + encodeURIComponent(slug) : 'writeups.html';
+      try { history.pushState(null, '', url); render(); } catch (_) { location.href = url; }
+    }
+    view.addEventListener('click', e => {
+      const a = e.target.closest('[data-nav]'); if (!a) return;
+      e.preventDefault(); nav(a.dataset.nav);
+    });
+    $('[data-internal]', W.body).addEventListener('click', e => { e.preventDefault(); nav(''); });
+    addEventListener('popstate', render);
+    const act = {
+      back: () => history.back(), fwd: () => history.forward(), home: () => nav(''),
+      reload: () => { view.style.opacity = .3; setTimeout(() => { view.style.opacity = 1; render(); }, 250); },
+    };
+    $$('[data-act]', W.body).forEach(b => b.addEventListener('click', () => act[b.dataset.act]()));
+    render();
+  })();
+  </script>
+</body>
+</html>

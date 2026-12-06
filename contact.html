@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write: New Message — Mail</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="contact" data-title="Write: New Message — Mail" data-icon="mail" data-width="840" data-height="560"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+  (function () {
+    const { $, esc, i16 } = OS, S = SITE, W = OS.primary;
+    W.body.innerHTML = `
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Options</span><span>Tools</span><span>Help</span></div>
+      <div class="toolbar">
+        <button class="tbtn" form="mail" type="submit">${i16('send')} Send</button>
+        <button class="tbtn" disabled>${i16('attach')} Attach</button>
+        <span style="flex:1"></span>
+        <button class="tbtn" data-copy title="Copy address">${i16('mail')}Copy address</button>
+      </div>
+      <div class="mail-main">
+        <aside class="mail-side">
+          <h4>Find me elsewhere</h4>
+          <a href="mailto:${esc(S.email)}">Email<small>${esc(S.email)}</small></a>
+          ${S.socials.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}<small>${esc(s.handle)}</small></a>`).join('')}
+          <h4 style="margin-top:16px">Location</h4>
+          <a>${esc(S.location)}<small>Usually replies within 48h</small></a>
+        </aside>
+        <form class="mail-form" id="mail">
+          <div class="mail-row"><label for="m-to">To:</label><input class="field" id="m-to" value="${esc(S.owner)} &lt;${esc(S.email)}&gt;" readonly></div>
+          <div class="mail-row"><label for="m-subj">Subject:</label><input class="field" id="m-subj" required placeholder="Let's work together"></div>
+          <textarea id="m-body" required placeholder="Hi ${esc(S.owner.split(' ')[0])},&#10;&#10;"></textarea>
+          <small style="color:var(--muted)">Send opens your own email app with this message filled in. Nothing is sent from this page.</small>
+        </form>
+      </div>`;
+    $('#mail', W.body).addEventListener('submit', e => {
+      e.preventDefault();
+      const subj = $('#m-subj', W.body).value, body = $('#m-body', W.body).value;
+      location.href = `mailto:${S.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      OS.notify('Message ready', 'Your email client should open with the message filled in.', 'mail');
+    });
+    $('[data-copy]', W.body).addEventListener('click', () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(S.email) : Promise.reject())
+        .then(() => OS.notify('Copied', esc(S.email) + ' copied to clipboard.', 'mail'))
+        .catch(() => OS.notify('Email', esc(S.email), 'mail'));
+    });
+    setTimeout(() => $('#m-subj', W.body).focus(), 100);
+  })();
+  </script>
+</body>
+</html>

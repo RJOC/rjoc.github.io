@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#0d1320"/>
+      <stop offset=".5" stop-color="#070a11"/>
+      <stop offset="1" stop-color="#020305"/>
+    </radialGradient>
+    <linearGradient id="ln" x1="0" x2="1">
+      <stop offset="0" stop-color="#2a4a80" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#3c64a8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2a4a80" stop-opacity="0"/>
+    </linearGradient>
+    <!-- dark steel, lit faintly from above -->
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#253045"/>
+      <stop offset=".5" stop-color="#151b27"/>
+      <stop offset="1" stop-color="#0a0e15"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5c87d6" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#2d4570" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#1a2640" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f98e0"/>
+      <stop offset="1" stop-color="#2f4f8a"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" x2="1">
+      <stop offset="0" stop-color="#3c64a8" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#3c64a8" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#3c64a8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000" flood-opacity=".85"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .035 0"/>
+    </filter>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2a4a80" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#2a4a80" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="70%">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".75"/>
+    </radialGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" filter="url(#grain)"/>
+  <circle cx="960" cy="440" r="380" fill="url(#halo)"/>
+
+  <!-- swoosh lines sweeping out from behind the emblem -->
+  <g fill="none" stroke="url(#ln)" filter="url(#soft)">
+    <path d="M-50 760 C 360 640, 640 560, 900 520 S 1500 300, 1980 210" stroke-width="1.6"/>
+    <path d="M-50 800 C 380 680, 660 600, 920 560 S 1520 350, 1980 270" stroke-width="1" opacity=".6"/>
+    <path d="M-50 840 C 400 720, 680 640, 940 600 S 1540 400, 1980 330" stroke-width=".8" opacity=".4"/>
+    <path d="M-50 880 C 420 760, 700 680, 960 640 S 1560 450, 1980 390" stroke-width=".6" opacity=".25"/>
+  </g>
+
+  <!-- centrepiece emblem -->
+  <g transform="translate(960 430)" filter="url(#shadow)">
+    <!-- goblin ears (drawn first so the head overlaps their base) -->
+    <g id="ear">
+      <path d="M150 -86 Q232 -123 308 -205 Q262 -55 150 30 Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M176 -66 Q236 -104 284 -170" fill="none" stroke="#3c64a8" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <use href="#ear" transform="scale(-1 1)"/>
+    <!-- outer hex -->
+    <path d="M0 -190 L164 -95 V95 L0 190 L-164 95 V-95 Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round"/>
+    <!-- inner hex inset -->
+    <path d="M0 -158 L137 -79 V79 L0 158 L-137 79 V-79 Z" fill="none" stroke="#3c64a8" stroke-opacity=".22" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- >_< face -->
+    <g fill="none" stroke="url(#glyph)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-98 -62 L-46 -22 L-98 18"/>
+      <path d="M98 -62 L46 -22 L98 18"/>
+    </g>
+    <path d="M-28 66 H28" stroke="#8a9ab5" stroke-opacity=".75" stroke-width="18" stroke-linecap="round"/>
+  </g>
+
+  <!-- thin, widely tracked wordmark -->
+  <text x="985" y="740" text-anchor="middle" font-family="'Segoe UI Light','Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="300" font-size="64" letter-spacing="50" fill="#8a9ab5" fill-opacity=".85">GOOB</text>
+  <rect x="790" y="770" width="340" height="1.5" fill="url(#rule)"/>
+  <text x="964" y="804" text-anchor="middle" font-family="'Fira Code','Cascadia Mono',Consolas,monospace" font-size="15" letter-spacing="8" fill="#4a566c">G00834 · OFFENSIVE BY DESIGN</text>
+
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+</svg>

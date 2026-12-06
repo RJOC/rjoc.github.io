@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>resume.pdf — Document Viewer</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="resume" data-title="resume.pdf — Document Viewer" data-icon="pdf" data-width="900" data-height="680"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+  (function () {
+    const { $, esc, i16 } = OS, S = SITE, R = SITE.resume || {}, W = OS.primary;
+    W.el.classList.add('app-viewer');
+
+    /* ---- the résumé page ---- */
+    const byCat = {};
+    [...S.skills].sort((a, b) => b.level - a.level).forEach(s => { (byCat[s.cat] = byCat[s.cat] || []).push(s.name); });
+    const contactBits = [S.email && `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`, esc(S.location || '')]
+      .concat(S.socials.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}: ${esc(s.handle)}</a>`)).filter(Boolean);
+    const section = (title, body) => body ? `<section><h2>${title}</h2>${body}</section>` : '';
+    const paper = `
+      <header>
+        <h1>${esc(S.owner)}</h1>
+        <p class="cv-role">${esc(S.role)}</p>
+        <p class="cv-contact">${contactBits.join('<span>·</span>')}</p>
+      </header>
+      ${section('Summary', R.summary ? `<p>${esc(R.summary)}</p>` : '')}
+      ${section('Experience', (R.experience || []).map(x => `
+        <div class="cv-item"><div class="cv-row"><b>${esc(x.role)}</b> · ${esc(x.org)}<span>${esc(x.dates)}</span></div>
+        <ul>${(x.points || []).map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`).join(''))}
+      ${section('Skills', `<div class="cv-skills">${Object.keys(byCat).map(c => `<div><b>${esc(c)}</b><span>${byCat[c].map(esc).join(', ')}</span></div>`).join('')}</div>`)}
+      ${section('Projects', S.projects.map(p => `
+        <div class="cv-item"><div class="cv-row"><b>${esc(p.name)}</b>${p.repo ? ` · <a href="${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.repo.replace(/^https?:\/\//, ''))}</a>` : ''}<span>${esc(p.year || '')}</span></div>
+        <p>${esc(p.desc)}</p></div>`).join(''))}
+      ${section('Certifications', (R.certs || []).length ? `<ul class="cv-inline">${R.certs.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '')}
+      ${section('Education', (R.education || []).map(e => `<div class="cv-row"><b>${esc(e.what)}</b> · ${esc(e.where)}<span>${esc(e.dates)}</span></div>`).join(''))}`;
+
+    W.body.innerHTML = `
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Bookmarks</span><span>Help</span></div>
+      <div class="toolbar">
+        <span class="pv-page">Page 1 of 1</span>
+        <span style="flex:1"></span>
+        <button class="tbtn" data-z="-1" title="Zoom out">−</button>
+        <span class="pv-zoom">100%</span>
+        <button class="tbtn" data-z="1" title="Zoom in">${i16('plus')}</button>
+        <button class="tbtn" data-z="0" title="Fit width">Fit</button>
+        <span style="flex:1"></span>
+        ${R.pdf ? `<a class="tbtn" href="${esc(R.pdf)}" download>${i16('external')} Download PDF</a>` : ''}
+        <button class="tbtn" data-print>${i16('send')} Print / Save as PDF</button>
+      </div>
+      <div class="pv-stage"><article class="paper">${paper}</article></div>
+      <div class="statusbar"><span>resume.pdf</span><span>A4 · 1 page</span><span>Use “Print / Save as PDF” to download</span></div>`;
+
+    /* ---- zoom ---- */
+    const stage = $('.pv-stage', W.body), pg = $('.paper', W.body), zoomEl = $('.pv-zoom', W.body);
+    const steps = [.5, .67, .75, .9, 1, 1.1, 1.25, 1.5];
+    let zoom = null;   // null = fit width
+    function applyZoom() {
+      const fit = Math.min(1.25, (stage.clientWidth - 40) / 794);
+      const z = zoom == null ? fit : zoom;
+      pg.style.zoom = z;
+      zoomEl.textContent = Math.round(z * 100) + '%';
+    }
+    W.body.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => {
+      const d = +b.dataset.z;
+      if (!d) { zoom = null; return applyZoom(); }
+      const cur = zoom == null ? parseFloat(zoomEl.textContent) / 100 : zoom;
+      const i = steps.findIndex(s => s >= cur - .001);
+      zoom = steps[Math.max(0, Math.min(steps.length - 1, (i < 0 ? steps.length - 1 : i) + d))];
+      applyZoom();
+    }));
+    new ResizeObserver(applyZoom).observe(stage);
+
+    /* ---- print: copy the page into a print-only layer so only the résumé prints ---- */
+    $('[data-print]', W.body).addEventListener('click', () => {
+      let p = document.querySelector('body > .print-only');
+      if (!p) { p = document.createElement('div'); p.className = 'print-only'; document.body.appendChild(p); }
+      p.innerHTML = `<article class="paper">${paper}</article>`;
+      const t = document.title; document.title = `${S.owner} - Resume`;   // becomes the PDF's default file name
+      window.print();
+      document.title = t;
+    });
+  })();
+  </script>
+</body>
+</html>

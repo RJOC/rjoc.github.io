@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f1a"/>
+      <stop offset=".6" stop-color="#0d1a33"/>
+      <stop offset="1" stop-color="#061025"/>
+    </linearGradient>
+    <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(1.1)">
+      <path d="M28 0 L56 16 V48 L28 64 L0 48 V16 Z M28 64 V97" fill="none" stroke="#367bf0" stroke-opacity=".09" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="spot" cx="30%" cy="70%" r="45%">
+      <stop offset="0" stop-color="#367bf0" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#367bf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spot2" cx="85%" cy="15%" r="35%">
+      <stop offset="0" stop-color="#2ec4d6" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#2ec4d6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#hex)"/>
+  <rect width="1920" height="1080" fill="url(#spot)"/>
+  <rect width="1920" height="1080" fill="url(#spot2)"/>
+  <g fill="none" stroke="#5c9dff" stroke-opacity=".35" stroke-width="1.5">
+    <path d="M0 820 H360 L420 760 H700 L740 720 H980"/>
+    <path d="M0 860 H300 L340 900 H620"/>
+    <path d="M1920 240 H1560 L1500 300 H1240"/>
+    <path d="M1920 200 H1640 L1600 160 H1380"/>
+  </g>
+  <g fill="#5c9dff" fill-opacity=".6">
+    <circle cx="980" cy="720" r="4"/><circle cx="620" cy="900" r="4"/>
+    <circle cx="1240" cy="300" r="4"/><circle cx="1380" cy="160" r="4"/>
+  </g>
+</svg>

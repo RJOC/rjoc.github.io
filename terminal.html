@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminal</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="terminal" data-title="Terminal" data-icon="terminal" data-width="860" data-height="540"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+    const cmd = new URLSearchParams(location.search).get('run');
+    OS.Terminal(OS.primary, { run: cmd || 'neofetch' });
+  </script>
+</body>
+</html>

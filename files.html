@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Manager</title>
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <template id="app" data-app="files" data-title="File Manager" data-icon="files" data-width="900" data-height="560"></template>
+  <script src="js/config.js"></script>
+  <script src="js/os.js"></script>
+  <script src="js/terminal.js"></script>
+  <script>
+  (function () {
+    const { $, $$, h, esc, icon, i16, fs, store, coarse } = OS;
+    const W = OS.primary;
+    W.el.classList.add('app-files');
+    W.body.innerHTML = `
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Bookmarks</span><span>Help</span></div>
+      <div class="toolbar">
+        <button class="tbtn" data-act="back" title="Back">${i16('left')}</button>
+        <button class="tbtn" data-act="fwd" title="Forward">${i16('right')}</button>
+        <button class="tbtn" data-act="up" title="Parent folder">${i16('up')}</button>
+        <button class="tbtn" data-act="home" title="Home">${i16('home')}</button>
+        <div class="fm-path"></div>
+        <button class="tbtn" data-act="term" title="Open terminal here">${i16('right')}_</button>
+        <button class="tbtn" data-act="hidden" title="Show hidden files (Ctrl+H)">.*</button>
+        <button class="tbtn" data-act="view" title="Toggle icon / list view">${i16('list')}</button>
+      </div>
+      <div class="fm-main">
+        <aside class="fm-side" aria-label="Places"></aside>
+        <div class="fm-view" tabindex="0" role="listbox" aria-label="Files"></div>
+      </div>
+      <div class="statusbar fm-status"></div>`;
+
+    const view = $('.fm-view', W.body), pathEl = $('.fm-path', W.body), side = $('.fm-side', W.body), status = $('.fm-status', W.body);
+    let cwd = fs.HOME, back = [], fwd = [], showHidden = store.get('fm-hidden', false), listMode = store.get('fm-list', false), sel = null;
+
+    const places = [
+      ['Places'], ['Computer', '/', 'drive'], [OS.SITE.user, '~', 'home'], ['Desktop', '~/Desktop', 'desktop'],
+      ['Documents', '~/Documents', 'folder'], ['Projects', '~/Projects', 'folder'], ['Writeups', '~/Writeups', 'folder'], ['Trash', '~/.Trash', 'trash'],
+      ['Devices'], ['File System', '/', 'drive'], ['Network'], ['Browse Network', null, 'network'],
+    ];
+    side.innerHTML = places.map(p => p.length === 1 ? `<h4>${p[0]}</h4>` : `<a href="#" data-path="${p[1] || ''}" class="${p[1] ? '' : 'dim'}">${i16(p[2])}<span>${esc(p[0])}</span></a>`).join('');
+    side.addEventListener('click', e => { const a = e.target.closest('a[data-path]'); if (!a) return; e.preventDefault(); go(fs.norm(a.dataset.path)); });
+
+    function fmtSize(n) { return n.type === 'dir' ? `${Object.keys(n.children).length} items` : fs.size(n) < 1024 ? fs.size(n) + ' bytes' : (fs.size(n) / 1024).toFixed(1) + ' KiB'; }
+    function kind(e) { return e.node.type === 'dir' ? 'Folder' : e.node.type === 'link' ? (e.node.external ? 'Web link' : 'Shortcut') : /\.md$/.test(e.name) ? 'Markdown' : 'Text'; }
+
+    function go(path, push = true) {
+      const n = fs.get(path);
+      if (!n) return OS.dialog({ title: 'Error', icon: 'error', message: `The folder “${esc(fs.pretty(path))}” does not exist.` });
+      if (n.type !== 'dir') return OS.openPath(path);
+      if (n.locked) return OS.dialog({ title: 'Error', icon: 'error', message: `You do not have the permissions necessary to view the contents of “${esc(fs.base(path))}”.` });
+      if (push && path !== cwd) { back.push(cwd); fwd = []; }
+      cwd = path; sel = null;
+      const pretty = fs.pretty(path);
+      try { history.replaceState(null, '', 'files.html?path=' + encodeURIComponent(pretty).replace(/%2F/g, '/').replace(/%7E/g, '~')); } catch (_) {}
+      const name = path === '/' ? 'File System' : path === fs.HOME ? OS.SITE.user : path.endsWith('/.Trash') ? 'Trash' : fs.base(path);
+      W.setTitle(`${name} - File Manager`);
+      render();
+    }
+
+    function render() {
+      // breadcrumbs
+      const parts = cwd.split('/').filter(Boolean);
+      const crumbs = [{ label: '/', path: '/', ico: 'drive' }];
+      parts.forEach((p, i) => crumbs.push({ label: p, path: '/' + parts.slice(0, i + 1).join('/') }));
+      const fromHome = cwd === fs.HOME || cwd.startsWith(fs.HOME + '/');
+      const shown = fromHome ? [{ label: OS.SITE.user, path: fs.HOME, ico: 'home' }, ...crumbs.slice(3)] : crumbs;
+      pathEl.innerHTML = shown.map(c => `<button class="fm-crumb${c.path === cwd ? ' cur' : ''}" data-path="${esc(c.path)}">${c.ico ? i16(c.ico) : ''}${c.label === '/' ? '' : esc(c.label)}</button>`).join('');
+      pathEl.scrollLeft = 9999;
+
+      // items
+      const entries = fs.list(cwd, showHidden);
+      view.classList.toggle('list', listMode);
+      view.innerHTML = (listMode ? '<div class="fm-head"><span>Name</span><span>Size</span><span>Type</span></div>' : '') +
+        (entries.length ? entries.map((e, i) => `
+          <div class="fm-item${e.name.startsWith('.') ? ' hidden-file' : ''}" role="option" data-i="${i}" title="${esc(e.node.desc || (e.node.href && e.node.type === 'link' ? e.node.href : e.name))}">
+            <span class="fm-cell-name"><span class="ico-wrap">${icon(fs.iconFor(e.name, e.node, e.path))}</span><span class="fm-name">${esc(e.name)}</span></span>
+            <span class="fm-meta">${fmtSize(e.node)}</span><span class="fm-meta">${kind(e)}</span>
+          </div>`).join('') : '<div class="fm-empty">This folder is empty.</div>');
+      view._entries = entries;
+
+      $$('a', side).forEach(a => a.classList.toggle('on', a.dataset.path && fs.norm(a.dataset.path) === cwd));
+      $('[data-act="back"]', W.body).disabled = !back.length;
+      $('[data-act="fwd"]', W.body).disabled = !fwd.length;
+      $('[data-act="up"]', W.body).disabled = cwd === '/';
+      $('[data-act="view"]', W.body).innerHTML = i16(listMode ? 'icons' : 'list');
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const es = view._entries || [];
+      if (sel != null && es[sel]) {
+        const e = es[sel];
+        status.innerHTML = `<span>“${esc(e.name)}” ${kind(e).toLowerCase()}${e.node.type === 'dir' ? '' : ' (' + fmtSize(e.node) + ')'}</span>${e.node.desc ? `<span>${esc(e.node.desc)}</span>` : ''}${e.node.type === 'link' ? `<span>→ ${esc(e.node.href)}</span>` : ''}`;
+      } else {
+        const d = es.filter(e => e.node.type === 'dir').length;
+        status.innerHTML = `<span>${es.length} item${es.length === 1 ? '' : 's'}${es.length ? ` (${d} folder${d === 1 ? '' : 's'}, ${es.length - d} file${es.length - d === 1 ? '' : 's'})` : ''}</span><span>Free space: 1.3 TB</span>`;
+      }
+    }
+
+    function select(i) {
+      sel = i;
+      $$('.fm-item', view).forEach(x => x.classList.toggle('sel', +x.dataset.i === i));
+      updateStatus();
+    }
+    function open(i) {
+      const e = view._entries[i]; if (!e) return;
+      if (e.node.type === 'dir') go(e.path); else OS.openPath(e.path);
+    }
+
+    view.addEventListener('click', e => {
+      const it = e.target.closest('.fm-item');
+      if (!it) return select(null);
+      select(+it.dataset.i);
+      if (coarse) open(+it.dataset.i);
+    });
+    view.addEventListener('dblclick', e => { const it = e.target.closest('.fm-item'); if (it) open(+it.dataset.i); });
+    view.addEventListener('contextmenu', e => {
+      const it = e.target.closest('.fm-item'); e.preventDefault();
+      if (it) {
+        const i = +it.dataset.i, en = view._entries[i]; select(i);
+        OS.menuAt(e.clientX, e.clientY, [
+          { label: 'Open', icon: 'right', action: () => open(i) },
+          { label: 'Open With "Mousepad"', icon: 'list', disabled: en.node.type !== 'file', action: () => OS.openPath(en.path, { edit: true }) },
+          { label: 'Open Terminal Here', icon: 'right', action: () => OS.spawnTerminal(en.node.type === 'dir' ? en.path : cwd) },
+          '-',
+          { label: 'Copy Path', icon: 'attach', action: () => navigator.clipboard && navigator.clipboard.writeText(en.path) },
+          { label: 'Move to Trash', icon: 'trash', disabled: true },
+          '-',
+          { label: 'Properties...', icon: 'info', action: () => OS.dialog({ title: `${en.name} - Properties`, icon: fs.iconFor(en.name, en.node, en.path), message: `<b>${esc(en.name)}</b><br>Kind: ${kind(en)}<br>Location: ${esc(fs.pretty(fs.parent(en.path)))}<br>Size: ${fmtSize(en.node)}${en.node.type === 'link' ? `<br>Target: ${esc(en.node.href)}` : ''}` }) },
+        ]);
+      } else {
+        OS.menuAt(e.clientX, e.clientY, [
+          { label: 'Open Terminal Here', icon: 'right', action: () => OS.spawnTerminal(cwd) },
+          { label: showHidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: 'info', action: toggleHidden },
+          { label: listMode ? 'View as Icons' : 'View as Detailed List', icon: listMode ? 'icons' : 'list', action: toggleView },
+          '-', { label: 'Create Folder...', icon: 'plus', disabled: true },
+        ]);
+      }
+    });
+    view.addEventListener('keydown', e => {
+      const n = (view._entries || []).length; if (!n) return;
+      const cols = listMode ? 1 : Math.max(1, Math.round(view.clientWidth / ($('.fm-item', view)?.offsetWidth + 6 || 106)));
+      const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (mv) { e.preventDefault(); select(Math.max(0, Math.min(n - 1, (sel ?? -mv) + mv))); $('.fm-item.sel', view)?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter' && sel != null) open(sel);
+      else if (e.key === 'Backspace') { e.preventDefault(); act.up(); }
+    });
+
+    function toggleHidden() { showHidden = !showHidden; store.set('fm-hidden', showHidden); render(); }
+    function toggleView() { listMode = !listMode; store.set('fm-list', listMode); render(); }
+    const act = {
+      back() { if (!back.length) return; fwd.push(cwd); go(back.pop(), false); },
+      fwd() { if (!fwd.length) return; back.push(cwd); go(fwd.pop(), false); },
+      up() { if (cwd !== '/') go(fs.parent(cwd)); },
+      home() { go(fs.HOME); },
+      term() { OS.spawnTerminal(cwd); },
+      hidden: toggleHidden, view: toggleView,
+    };
+    $$('.toolbar [data-act]', W.body).forEach(b => b.addEventListener('click', () => act[b.dataset.act]()));
+    pathEl.addEventListener('click', e => {
+      const c = e.target.closest('.fm-crumb');
+      if (c) return go(c.dataset.path);
+      // click empty part of the path bar → type a location (like Ctrl+L)
+      editLocation();
+    });
+    function editLocation() {
+      pathEl.innerHTML = `<input class="field" value="${esc(fs.pretty(cwd))}" aria-label="Location">`;
+      const inp = $('input', pathEl); inp.focus(); inp.select();
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(fs.norm(inp.value.trim())); if (e.key === 'Escape') render(); });
+      inp.addEventListener('blur', () => setTimeout(render, 100));
+    }
+    W.el.addEventListener('keydown', e => {
+      if (e.ctrlKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); toggleHidden(); }
+      if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); editLocation(); }
+      if (e.altKey && e.key === 'ArrowLeft') act.back();
+      if (e.altKey && e.key === 'ArrowRight') act.fwd();
+      if (e.altKey && e.key === 'ArrowUp') act.up();
+    });
+
+    const q = new URLSearchParams(location.search).get('path');
+    const start = fs.norm(q || '~');
+    go(fs.get(start) ? start : fs.HOME, false);
+    view.focus({ preventScroll: true });
+  })();
+  </script>
+</body>
+</html>
