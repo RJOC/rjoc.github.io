@@ -79,6 +79,30 @@ Flat network (what not to do) · Small business · Classic 3-tier web app ·
 Enterprise defense in depth · Zero trust / SASE · Cloud web app
 
 Open \`architect.html\`, or type \`architect\` in the terminal.` },
+    { slug: 'artex-design-study', name: 'artex-design-study', year: 2026, tags: ['red-team', 'ui-design', 'ai'],
+      desc: 'A design study of ARTEX, the open-source AI pentest framework: its UI, how it is configured and what it does.',
+      app: 'artex.html', appIcon: 'artex',
+      readme: `# artex-design-study
+
+A static, clickable model of the web UI of **ARTEX**, an open-source
+framework where LLM agents run penetration tests on their own.
+It copies the look of the real dashboard so you can see how the tool
+is laid out, configured and used, without installing or running it.
+
+## What's inside
+- Dashboard, Chat, Tasks (with an interactive exploration graph),
+  Findings with proof levels, Traffic, Tool runs and Assets
+- System pages: LLM profiles, agent roles, noise profile and budgets,
+  intercept rules, approvals and system settings
+- A Guide layer on every page explaining what the real page does
+- "How it's built" (architecture) and "Setup & config" pages
+
+## Notes
+All data is fictional (acme.com, private IP ranges). Nothing runs or
+connects anywhere. Not affiliated with the ARTEX project. Use tools like
+this only on systems you're authorised to test.
+
+Open \`artex.html\`, or type \`artex\` in the terminal.` },
     { slug: 'cyber-explained', name: 'cyber-explained', year: 2026, tags: ['education', 'appsec', 'interactive'],
       desc: 'Fun, interactive one-page explainers for 25 security topics, from WAFs to zero trust and purple teaming.',
       explainers: true,   // adds one file per SITE.explainers topic (see below)
@@ -479,6 +503,7 @@ SITE.apps = [
   { id: 'about',    name: 'whoami',           desc: 'About me (about.md)',            icon: 'md',          href: 'about.html',                 cats: ['fav', '01'] },
   { id: 'projects', name: 'Projects',         desc: 'Things I built and broke',       icon: 'folder-code', href: 'files.html?path=~/Projects', cats: ['fav', '03'] },
   { id: 'architect', name: 'Security Architect', desc: 'Build & attack security architectures', icon: 'architect', href: 'architect.html', cats: ['fav', '02', 'usual'] },
+  { id: 'artex',    name: 'ARTEX (design study)', desc: 'How an AI pentest tool is set up', icon: 'artex', href: 'artex.html', cats: ['fav', '02'] },
   { id: 'explained', name: 'Cyber Explained',  desc: 'Security topics in one fun page', icon: 'browser',     href: 'explained.html',             cats: ['fav', '03', 'usual'] },
   { id: 'skills',   name: 'Task Manager',     desc: 'Skills: running processes',      icon: 'monitor',     href: 'skills.html',                cats: ['fav', '02', 'sys'] },
   { id: 'writeups', name: 'Web Browser',      desc: 'Writeups and research notes',    icon: 'browser',     href: 'writeups.html',              cats: ['fav', '04', 'usual'] },
@@ -510,6 +535,7 @@ SITE.desktop = [
   { name: 'Projects',    icon: 'folder-code', href: 'files.html?path=~/Projects', group: 0 },
   { name: 'Cyber Explained', icon: 'explained', href: 'explained.html',         group: 0 },
   { name: 'Security Architect', icon: 'architect', href: 'architect.html',      group: 0 },
+  { name: 'ARTEX',       icon: 'artex',       href: 'artex.html',                 group: 0 },
   { name: 'Skills',      icon: 'monitor',     href: 'skills.html',                group: 0 },
   { name: 'Writeups',    icon: 'browser',     href: 'writeups.html',              group: 0 },
   { name: 'Résumé',      icon: 'pdf',         href: 'resume.html',                group: 0 },

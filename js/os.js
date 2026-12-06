@@ -78,6 +78,9 @@
       `<rect x="9.5" y="10.5" width="9" height="7" rx="1.5" fill="#e5484d"/><rect x="29.5" y="12.5" width="9" height="7" rx="1.5" fill="#a371f7"/>` +
       `<rect x="19.5" y="29.5" width="9" height="7" rx="1.5" fill="#3ddc84"/>` +
       `<path d="M24 19.5l5 1.8v3.7c0 3.1-2.1 5.4-5 6.5-2.9-1.1-5-3.4-5-6.5v-3.7z" fill="#f0883e" stroke="#173a73" stroke-width="1.2" stroke-linejoin="round"/>`,
+    /* ARTEX design study: infinity loop on a dark rounded square */
+    artex: `<defs><linearGradient id="axgi" x1="0" x2="1"><stop offset="0" stop-color="#6b7bff"/><stop offset="1" stop-color="#b15cff"/></linearGradient></defs><rect x="4" y="6" width="40" height="36" rx="9" fill="#15161c"/><rect x="4" y="6" width="40" height="36" rx="9" fill="none" stroke="#2e3040" stroke-width="1.5"/>` +
+      `<path d="M24 24c-2.6-3.4-4.8-5.2-7.4-5.2a5.2 5.2 0 0 0 0 10.4c2.6 0 4.8-1.8 7.4-5.2s4.8-5.2 7.4-5.2a5.2 5.2 0 0 1 0 10.4c-2.6 0-4.8-1.8-7.4-5.2z" fill="none" stroke="url(#axgi)" stroke-width="3" stroke-linecap="round"/>`,
     app: `<rect x="6" y="6" width="36" height="36" rx="8" fill="#367bf0"/><path d="M16 24h16M24 16v16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
   };
   const icon = name => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${BIG[name] || BIG.app}</svg>`;

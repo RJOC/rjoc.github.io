@@ -28,6 +28,7 @@ Almost everything lives in **`js/config.js`**:
 | `resume.html` | Document viewer; prints / saves a one-page A4 résumé (`SITE.resume` in config.js) |
 | `explained.html?topic=waf` | Web browser; "cyber-explained" one-page topic explainers (list in `SITE.explainers`, one file per topic in `js/explainers/`) |
 | `architect.html?sample=dmz` | Security Architect: drag-and-drop security architecture builder with a live review and attack simulations (parts, zones and samples in `js/architect-data.js`) |
+| `artex.html?page=tasks&task=t-acme-web` | ARTEX design study: a static model of the ARTEX AI-pentest web UI, with guides on how it's set up and configured (fictional data in `js/artex-data.js`) |
 | `contact.html` | Mail compose (opens the visitor's mail app) |
 | `terminal.html?run=cmd` | Terminal (`help` lists commands) |
 
