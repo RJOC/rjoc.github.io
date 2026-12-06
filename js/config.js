@@ -80,7 +80,7 @@ Enterprise defense in depth · Zero trust / SASE · Cloud web app
 
 Open \`architect.html\`, or type \`architect\` in the terminal.` },
     { slug: 'cyber-explained', name: 'cyber-explained', year: 2026, tags: ['education', 'appsec', 'interactive'],
-      desc: 'Fun, interactive one-page explainers for 20 security topics, from WAFs to zero trust.',
+      desc: 'Fun, interactive one-page explainers for 25 security topics, from WAFs to zero trust and purple teaming.',
       explainers: true,   // adds one file per SITE.explainers topic (see below)
       readme: `# cyber-explained
 
@@ -88,8 +88,10 @@ Security topics explained in one page each: plain English, a silly analogy,
 and something interactive to poke at.
 
 ## Topics
-20 one-page explainers, grouped by layer: perimeter, identity,
-architecture, detection & response, data, and cloud & hygiene.
+25 one-page explainers. Products & Defenses, grouped by layer: perimeter,
+identity, architecture, detection & response, data, and cloud & hygiene.
+Purple Team: purple teaming, MITRE ATT&CK, threat hunting, detection
+engineering and breach & attack simulation.
 
 Open index.html to see them all, or type \`explain\` in the terminal.` },
   ],
@@ -323,11 +325,61 @@ Open index.html to see them all, or type \`explain\` in the terminal.` },
       ] },
     { slug: 'sqli',     title: 'SQL injection',      kind: 'attack',  soon: true },
     { slug: 'phishing', title: 'Phishing',           kind: 'attack',  soon: true },
-    { slug: 'purpleteam', title: 'Purple teaming',               kind: 'purple', soon: true },
-    { slug: 'attack',     title: 'MITRE ATT&CK',                 kind: 'purple', soon: true },
-    { slug: 'hunting',    title: 'Threat hunting',               kind: 'purple', soon: true },
-    { slug: 'detection',  title: 'Detection engineering',        kind: 'purple', soon: true },
-    { slug: 'bas',        title: 'Breach & attack simulation',   kind: 'purple', soon: true },
+    { slug: 'purpleteam', title: 'Purple teaming: red and blue in the same room', short: 'purple teaming', level: 'Intermediate', mins: 6,
+      summary: 'Run a purple-team exercise: red attacks technique by technique, blue fixes each gap, then everyone re-tests.',
+      tags: ['purple', 'exercises', 'attack'], kind: 'purple', layer: 'Exercises',
+      vendorsTitle: 'Tools & frameworks', vendorsIntro: 'Free frameworks and tools that purple teams plan, run and track exercises with:',
+      vendors: [
+        { name: 'MITRE', product: 'MITRE ATT&CK', url: 'https://attack.mitre.org/', note: 'The shared list of attacker techniques that exercises are planned and scored against.' },
+        { name: 'Red Canary', product: 'Atomic Red Team', url: 'https://atomicredteam.io/', note: 'Free library of small, safe tests for individual ATT&CK techniques.' },
+        { name: 'MITRE', product: 'Caldera', url: 'https://caldera.mitre.org/', note: 'Open-source platform for automated adversary emulation.' },
+        { name: 'Security Risk Advisors', product: 'VECTR', url: 'https://vectr.io/', note: 'Free tool for tracking purple-team tests and results over time.' },
+        { name: 'SCYTHE', product: 'SCYTHE', url: 'https://scythe.io/', note: 'Commercial adversary emulation platform used for purple teaming.' },
+      ] },
+    { slug: 'mitre', title: 'MITRE ATT&CK: the attacker\'s recipe book', short: 'ATT&CK', level: 'Intermediate', mins: 6,
+      summary: 'Tactics, techniques and IDs explained. Colour in your own detection heatmap and see where you\'d first catch three attackers.',
+      tags: ['purple', 'framework', 'att&ck'], kind: 'purple', layer: 'Framework',
+      vendorsTitle: 'Tools & frameworks', vendorsIntro: 'ATT&CK and the free projects around it:',
+      vendors: [
+        { name: 'MITRE', product: 'MITRE ATT&CK', url: 'https://attack.mitre.org/', note: 'The knowledge base itself: every tactic, technique and known group.' },
+        { name: 'MITRE', product: 'ATT&CK Navigator', url: 'https://mitre-attack.github.io/attack-navigator/', note: 'Web tool for colouring the matrix into coverage heatmaps.' },
+        { name: 'MITRE', product: 'D3FEND', url: 'https://d3fend.mitre.org/', note: 'The defensive companion: a catalogue of countermeasures.' },
+        { name: 'MITRE', product: 'ATT&CK Evaluations', url: 'https://evals.mitre.org/', note: 'Public tests of how security products handle emulated attacks.' },
+        { name: 'MITRE', product: 'Center for Threat-Informed Defense', url: 'https://ctid.mitre.org/', note: 'Free research projects that build on ATT&CK.' },
+      ] },
+    { slug: 'hunting', title: 'Threat hunting: looking for what the alarms missed', short: 'threat hunting', level: 'Intermediate', mins: 6,
+      summary: 'Three hunts through company-wide data: a sneaky scheduled task, a malware beacon and a web shell. Find the odd one out.',
+      tags: ['purple', 'hunting', 'soc'], kind: 'purple', layer: 'Hunting',
+      vendorsTitle: 'Tools & frameworks', vendorsIntro: 'Platforms and tools hunters search with:',
+      vendors: [
+        { name: 'Rapid7', product: 'Velociraptor', url: 'https://docs.velociraptor.app/', note: 'Free, open-source tool for querying thousands of endpoints at once.' },
+        { name: 'Microsoft', product: 'Defender XDR advanced hunting', url: 'https://learn.microsoft.com/defender-xdr/advanced-hunting-overview', note: 'KQL queries across endpoint, email and identity data.' },
+        { name: 'Splunk (Cisco)', product: 'Splunk', url: 'https://www.splunk.com/', note: 'A long-time favourite for hunting through log data.' },
+        { name: 'Elastic', product: 'Elastic Security', url: 'https://www.elastic.co/security', note: 'SIEM and endpoint data, with hunting queries and timelines.' },
+        { name: 'CrowdStrike', product: 'Falcon threat hunting', url: 'https://www.crowdstrike.com/', note: 'Managed 24/7 hunting by the vendor\'s own team.' },
+      ] },
+    { slug: 'detection', title: 'Detection engineering: building the smoke alarms', short: 'detection engineering', level: 'Advanced', mins: 6,
+      summary: 'Write a Sigma-style rule for encoded PowerShell and make all six test cases pass, including the attacker\'s tricks.',
+      tags: ['purple', 'detection', 'sigma'], kind: 'purple', layer: 'Detection',
+      vendorsTitle: 'Tools & frameworks', vendorsIntro: 'Rule formats and open rule libraries detection engineers use:',
+      vendors: [
+        { name: 'SigmaHQ', product: 'Sigma', url: 'https://sigmahq.io/', note: 'Vendor-neutral rule format, with thousands of community rules.' },
+        { name: 'Elastic', product: 'Elastic detection rules', url: 'https://github.com/elastic/detection-rules', note: 'Open rule library, managed as code with tests.' },
+        { name: 'Splunk (Cisco)', product: 'Splunk Security Content', url: 'https://research.splunk.com/', note: 'Free detections and analytic stories, mapped to ATT&CK.' },
+        { name: 'VirusTotal', product: 'YARA', url: 'https://virustotal.github.io/yara/', note: 'Pattern-matching rules for finding malware in files.' },
+        { name: 'Panther', product: 'Panther', url: 'https://panther.com/', note: 'SIEM built around detections written and tested as Python code.' },
+      ] },
+    { slug: 'bas', title: 'Breach & attack simulation: a fire drill for your defenses', short: 'BAS', level: 'Intermediate', mins: 5,
+      summary: 'Four weeks of automated attack simulations. Spot the week the defenses quietly broke, and work out why.',
+      tags: ['purple', 'validation', 'automation'], kind: 'purple', layer: 'Validation',
+      vendorsTitle: 'Tools & frameworks', vendorsIntro: 'Commercial BAS platforms, plus free ways to start:',
+      vendors: [
+        { name: 'SafeBreach', product: 'SafeBreach', url: 'https://www.safebreach.com/', note: 'One of the original BAS platforms.' },
+        { name: 'AttackIQ', product: 'AttackIQ', url: 'https://www.attackiq.com/', note: 'Security control validation mapped to ATT&CK.' },
+        { name: 'Cymulate', product: 'Cymulate', url: 'https://cymulate.com/', note: 'Exposure management and attack simulation.' },
+        { name: 'Picus Security', product: 'Picus', url: 'https://www.picussecurity.com/', note: 'Control validation with ready-made fixes for gaps it finds.' },
+        { name: 'Red Canary', product: 'Atomic Red Team (free)', url: 'https://atomicredteam.io/', note: 'Schedule these tests yourself for a do-it-yourself BAS.' },
+      ] },
   ],
 
   /* Groups on the Cyber Explained list, in display order (topics are grouped by their `kind`).
