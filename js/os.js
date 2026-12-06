@@ -216,11 +216,11 @@
     rows: Math.max(1, Math.floor((desk.clientHeight - PAD) / CELL_H)),
   });
   const place = it => { it.el.style.left = PAD + it.col * CELL_W + 'px'; it.el.style.top = PAD + it.row * CELL_H + 'px'; };
-  const savePositions = () => { const p = {}; icons.forEach(it => { p[it.d.name] = [it.col, it.row]; }); store.set('icon-pos-v3', p); };
+  const savePositions = () => { const p = {}; icons.forEach(it => { p[it.d.name] = [it.col, it.row]; }); store.set('icon-pos-v4', p); };
 
   function layoutIcons(reset = false) {
     const { cols, rows } = gridSize();
-    const saved = reset ? {} : store.get('icon-pos-v3', {});
+    const saved = reset ? {} : store.get('icon-pos-v4', {});
     const taken = new Set();
     const key = (c, r) => c + ',' + r;
     const pending = [];
@@ -229,7 +229,7 @@
       if (p && p[0] < cols && p[1] < rows && !taken.has(key(p[0], p[1]))) { it.col = p[0]; it.row = p[1]; taken.add(key(it.col, it.row)); }
       else pending.push(it);
     });
-    // Default slots. Icons come in groups (d.group: 0 = portfolio, 1 = system).
+    // Default slots. Icons come in groups (d.group: 0 = portfolio, 1 = system, 2 = custom apps).
     // If every icon plus a one-row gap between groups fits in one column, stack them;
     // otherwise each group fills its own column(s), and the next group starts in a fresh column.
     const groupOf = it => it.d.group || 0;
@@ -679,7 +679,7 @@
       { label: 'Create Folder...', icon: 'plus', disabled: true },
       { label: 'Create Document', icon: 'list', disabled: true },
       '-',
-      { label: 'Arrange Desktop Icons', icon: 'icons', action: () => { store.set('icon-pos-v3', {}); layoutIcons(true); desk.classList.remove('arranged'); void desk.offsetWidth; desk.classList.add('arranged'); } },
+      { label: 'Arrange Desktop Icons', icon: 'icons', action: () => { store.set('icon-pos-v4', {}); layoutIcons(true); desk.classList.remove('arranged'); void desk.offsetWidth; desk.classList.add('arranged'); } },
       { label: 'Next Background', icon: 'image', action: () => actions.wallpaper() },
       { label: 'Applications', icon: 'grid', action: openWhisker },
       '-',

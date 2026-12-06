@@ -528,14 +528,11 @@ SITE.categories = [
   { id: 'sys',    name: 'System',                       icon: 'desktop' },
 ];
 
-/* Desktop icons, top-to-bottom. `group` 0 = portfolio, 1 = OS flavour: stacked in one column
+/* Desktop icons, top-to-bottom. `group` 0 = portfolio, 1 = OS flavour, 2 = custom apps: stacked in one column
    with a gap between groups when the screen is tall enough, otherwise one column per group. */
 SITE.desktop = [
   { name: 'whoami',      icon: 'md',          href: 'about.html',                 group: 0 },
   { name: 'Projects',    icon: 'folder-code', href: 'files.html?path=~/Projects', group: 0 },
-  { name: 'Cyber Explained', icon: 'explained', href: 'explained.html',         group: 0 },
-  { name: 'Security Architect', icon: 'architect', href: 'architect.html',      group: 0 },
-  { name: 'ARTEX',       icon: 'artex',       href: 'artex.html',                 group: 0 },
   { name: 'Skills',      icon: 'monitor',     href: 'skills.html',                group: 0 },
   { name: 'Writeups',    icon: 'browser',     href: 'writeups.html',              group: 0 },
   { name: 'Résumé',      icon: 'pdf',         href: 'resume.html',                group: 0 },
@@ -544,6 +541,9 @@ SITE.desktop = [
   { name: 'Home',        icon: 'folder-home', href: 'files.html?path=~',          group: 1 },
   { name: 'File System', icon: 'drive',       href: 'files.html?path=/',          group: 1 },
   { name: 'Trash',       icon: 'trash',       href: 'files.html?path=~/.Trash',   group: 1 },
+  { name: 'Cyber Explained', icon: 'explained', href: 'explained.html',         group: 2 },
+  { name: 'Security Architect', icon: 'architect', href: 'architect.html',      group: 2 },
+  { name: 'ARTEX',       icon: 'artex',       href: 'artex.html',                 group: 2 },
 ];
 
 /* =====================================================================
