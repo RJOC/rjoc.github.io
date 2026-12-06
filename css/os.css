@@ -202,6 +202,7 @@ button { font: inherit; color: inherit; }
 .wk-app:hover, .wk-app.kb { background: rgba(54, 123, 240, .28); }
 .wk-empty { padding: 20px; color: var(--muted); text-align: center; }
 .wk-cat { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; color: #cdd2db; }
+.wk-cat > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .wk-cat:hover { background: rgba(255, 255, 255, .06); }
 .wk-cat.on { background: rgba(54, 123, 240, .32); color: #fff; }
 
@@ -912,6 +913,17 @@ button.ex-act { cursor: pointer; }
   .br-bookmarks { display: none; }
   .tm-top { flex-direction: column; align-items: stretch; }
   .tm-stats { width: auto; display: flex; gap: 16px; }
+  .wk-apps { min-width: 0; }
+  .wk-app > span:last-child { min-width: 0; }
+  .wk-app b, .wk-app small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+/* phones: keep the top panel on one line (only the current workspace, time without the date) */
+@media (max-width: 480px) {
+  .panel-left { overflow: hidden; }
+  .ws button:not(.on) { display: none; }
+  .clock-d { display: none; }
+  .wk-cats { width: 128px; }
+  .ex-ghead h2 { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

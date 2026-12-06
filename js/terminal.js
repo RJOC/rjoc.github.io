@@ -215,7 +215,9 @@
           `<b class="t-blue">CPU</b>: ${navigator.hardwareConcurrency || 4} cores`, `<b class="t-blue">Role</b>: ${esc(S.role)}`,
         ];
         const colors = ['#1b1d24', '#e5484d', '#3ddc84', '#e5b13a', '#367bf0', '#b46cff', '#2ec4d6', '#e3e6ec'].map(c => `<span style="background:${c}">   </span>`).join('');
-        print(art.map((a, i) => `<span class="t-blue">${a}</span>  ${info[i] || ''}`).join('\n') + `\n${' '.repeat(36)}${colors}`);
+        /* side by side needs ~80 columns; on a narrow (phone) terminal, stack the logo above the info */
+        if (term.clientWidth >= 660) print(art.map((a, i) => `<span class="t-blue">${a}</span>  ${info[i] || ''}`).join('\n') + `\n${' '.repeat(36)}${colors}`);
+        else print(`<span class="t-blue">${word.map(esc).join('\n')}</span>\n\n${info.join('\n')}\n\n${colors}`);
       },
       man(args) {
         const c = args[0];

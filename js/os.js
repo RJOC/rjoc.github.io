@@ -336,7 +336,7 @@
   const fmtDate = d => d.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   function tick() {
     const d = new Date();
-    clockEl.textContent = d.toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short' }) + '  ' + fmtTime(d);
+    clockEl.innerHTML = `<span class="clock-d">${d.toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short' })}&nbsp; </span>${fmtTime(d)}`;
     clockEl.title = fmtDate(d);
     $$('[data-clock]').forEach(el => { el.textContent = el.dataset.clock === 'date' ? fmtDate(d) : fmtTime(d); });
   }
