@@ -57,7 +57,7 @@
         print(`<b class="t-white">Available commands</b>
 <span class="t-blue">  navigation </span> ls [-la] [path]   cd [path]   pwd   tree [path]
 <span class="t-blue">  files      </span> cat &lt;file&gt;   open &lt;path|url&gt;   find &lt;name&gt;
-<span class="t-blue">  pages      </span> about   projects   skills   writeups   resume   contact   files   home   explain [topic]
+<span class="t-blue">  pages      </span> about   projects   architect   skills   writeups   resume   contact   files   home   explain [topic]
 <span class="t-blue">  system     </span> whoami   id   hostname   uname -a   date   uptime   neofetch   history   clear   exit
 <span class="t-blue">  tools      </span> nmap   ping &lt;host&gt;   ip a   socials   email   matrix   sudo   echo   man &lt;cmd&gt;
 <span class="t-muted">  Tab completes · ↑/↓ history · Ctrl+L clears · Ctrl+C cancels · click names in ls output to open them</span>`);
@@ -144,7 +144,7 @@
       exit() { Wn.close(); },
       whois() { C.about(); },
       about: pageCmd('about.html'), projects: pageCmd('files.html?path=~/Projects'), skills: pageCmd('skills.html'),
-      writeups: pageCmd('writeups.html'), blog: pageCmd('writeups.html'), contact: pageCmd('contact.html'), home: pageCmd('index.html'),
+      architect: pageCmd('architect.html'), writeups: pageCmd('writeups.html'), blog: pageCmd('writeups.html'), contact: pageCmd('contact.html'), home: pageCmd('index.html'),
       files: pageCmd('files.html?path=' + encodeURIComponent('~')), thunar: (a) => window.OS.go('files.html?path=' + encodeURIComponent(fs.pretty(fs.norm(a[0] || '.', cwd)))),
       firefox: pageCmd('writeups.html'), mousepad: (a) => a[0] ? window.OS.openPath(fs.norm(a[0], cwd), { edit: true }) : pageCmd('about.html')(),
       email() { print(`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`); },

@@ -71,6 +71,13 @@
       `<path d="M21.4 32h5.2M22.2 34.8h3.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>` +
       `<path d="M22 25.5l2-3 2 3" stroke="#b7791f" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="M13.5 18h2.2M32.3 18h2.2M16.2 11.6l1.5 1.5M31.8 11.6l-1.5 1.5" stroke="#ffd25a" stroke-width="1.6" stroke-linecap="round"/>`,
+    /* Security Architect: blueprint sheet with a little network diagram and a shield */
+    architect: `<rect x="4" y="6" width="40" height="34" rx="4" fill="#173a73"/><path d="M4 14h40M4 22h40M4 30h40M12 6v34M20 6v34M28 6v34M36 6v34" stroke="#2c5aa6" stroke-width=".8"/>` +
+      `<rect x="4" y="6" width="40" height="34" rx="4" fill="none" stroke="#5c9dff" stroke-width="1.5"/>` +
+      `<path d="M14 15v9h10M24 24v-8h10M24 24v9" stroke="#b8d3ff" stroke-width="1.8" fill="none"/>` +
+      `<rect x="9.5" y="10.5" width="9" height="7" rx="1.5" fill="#e5484d"/><rect x="29.5" y="12.5" width="9" height="7" rx="1.5" fill="#a371f7"/>` +
+      `<rect x="19.5" y="29.5" width="9" height="7" rx="1.5" fill="#3ddc84"/>` +
+      `<path d="M24 19.5l5 1.8v3.7c0 3.1-2.1 5.4-5 6.5-2.9-1.1-5-3.4-5-6.5v-3.7z" fill="#f0883e" stroke="#173a73" stroke-width="1.2" stroke-linejoin="round"/>`,
     app: `<rect x="6" y="6" width="36" height="36" rx="8" fill="#367bf0"/><path d="M16 24h16M24 16v16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
   };
   const icon = name => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${BIG[name] || BIG.app}</svg>`;

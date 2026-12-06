@@ -56,6 +56,29 @@ This machine is my portfolio. Poke around: everything on the desktop opens.
          demo: 'https://...',                            // optional → live-demo.url
          readme: `# my-tool ...Markdown...` },            // optional → README.md (else desc is used)
     */
+    { slug: 'security-architect', name: 'security-architect', year: 2026, tags: ['architecture', 'blue-team', 'interactive'],
+      desc: 'Drag-and-drop builder for enterprise security architectures, with a live review and attack simulations.',
+      app: 'architect.html', appIcon: 'architect',
+      readme: `# security-architect
+
+Design a network the way security architects do, and see *why*
+architectures look the way they do.
+
+## What it does
+- Drag parts onto a canvas: PCs, firewalls, WAFs, web/app/DB servers,
+  VPN, ZTNA, SSO + MFA, PAM, SIEM, EDR, backups and more
+- Draw zones (DMZ, server, data, management, guest/IoT…) and wire it all up
+- Click anything to learn what it is, why it's there and where it belongs
+- **Review** grades the design live (exposed databases, flat networks,
+  missing WAF/MFA/EDR/backups, holes in zone walls…)
+- **Attack sim** walks real attacks through your design: SQL injection,
+  phishing → ransomware, stolen passwords, a hacked printer
+
+## Samples
+Flat network (what not to do) · Small business · Classic 3-tier web app ·
+Enterprise defense in depth · Zero trust / SASE · Cloud web app
+
+Open \`architect.html\`, or type \`architect\` in the terminal.` },
     { slug: 'cyber-explained', name: 'cyber-explained', year: 2026, tags: ['education', 'appsec', 'interactive'],
       desc: 'Fun, interactive one-page explainers for 20 security topics, from WAFs to zero trust.',
       explainers: true,   // adds one file per SITE.explainers topic (see below)
@@ -403,6 +426,7 @@ nmap -sCV -p $PORTS -oA scans/detail $IP</code></pre>
 SITE.apps = [
   { id: 'about',    name: 'whoami',           desc: 'About me (about.md)',            icon: 'md',          href: 'about.html',                 cats: ['fav', '01'] },
   { id: 'projects', name: 'Projects',         desc: 'Things I built and broke',       icon: 'folder-code', href: 'files.html?path=~/Projects', cats: ['fav', '03'] },
+  { id: 'architect', name: 'Security Architect', desc: 'Build & attack security architectures', icon: 'architect', href: 'architect.html', cats: ['fav', '02', 'usual'] },
   { id: 'explained', name: 'Cyber Explained',  desc: 'Security topics in one fun page', icon: 'browser',     href: 'explained.html',             cats: ['fav', '03', 'usual'] },
   { id: 'skills',   name: 'Task Manager',     desc: 'Skills: running processes',      icon: 'monitor',     href: 'skills.html',                cats: ['fav', '02', 'sys'] },
   { id: 'writeups', name: 'Web Browser',      desc: 'Writeups and research notes',    icon: 'browser',     href: 'writeups.html',              cats: ['fav', '04', 'usual'] },
@@ -433,6 +457,7 @@ SITE.desktop = [
   { name: 'whoami',      icon: 'md',          href: 'about.html',                 group: 0 },
   { name: 'Projects',    icon: 'folder-code', href: 'files.html?path=~/Projects', group: 0 },
   { name: 'Cyber Explained', icon: 'explained', href: 'explained.html',         group: 0 },
+  { name: 'Security Architect', icon: 'architect', href: 'architect.html',      group: 0 },
   { name: 'Skills',      icon: 'monitor',     href: 'skills.html',                group: 0 },
   { name: 'Writeups',    icon: 'browser',     href: 'writeups.html',              group: 0 },
   { name: 'Résumé',      icon: 'pdf',         href: 'resume.html',                group: 0 },
@@ -459,6 +484,7 @@ SITE.desktop = [
     const kids = { 'README.md': F(p.readme || `# ${p.name}\n\n${p.desc}`) };
     if (p.repo) kids['source-code.url'] = L(p.repo, { external: true });
     if (p.demo) kids['live-demo.url'] = L(p.demo, { external: true });
+    if (p.app) kids[p.slug + '.desktop'] = L(p.app, { icon: p.appIcon || 'app' });
     if (p.explainers) {
       kids['index.html'] = L('explained.html', { icon: 'html' });
       S.explainers.filter(t => !t.soon).forEach(t => { kids[t.slug + '.html'] = L('explained.html?topic=' + t.slug, { icon: 'html' }); });
