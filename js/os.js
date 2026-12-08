@@ -873,8 +873,13 @@
     setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000); $('.ck-up', conky).textContent = m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }, 10000);
     tick();
 
-    if (!sessionStorage.getItem('booted')) {
-      sessionStorage.setItem('booted', '1');
+    /* Boot + login only on the very first visit. Remembered in localStorage
+       so new tabs, closing an app and browser restarts skip it. Restart and
+       Log Out in the power menu still show it on purpose. */
+    let seen = store.get('booted', false);
+    try { seen = seen || !!sessionStorage.getItem('booted'); } catch { /* blocked */ }
+    if (!seen) {
+      store.set('booted', true);
       boot(() => greeter('login', welcome));
     }
   }
