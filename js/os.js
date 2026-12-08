@@ -81,6 +81,10 @@
     /* ARTEX design study: infinity loop on a dark rounded square */
     artex: `<defs><linearGradient id="axgi" x1="0" x2="1"><stop offset="0" stop-color="#6b7bff"/><stop offset="1" stop-color="#b15cff"/></linearGradient></defs><rect x="4" y="6" width="40" height="36" rx="9" fill="#15161c"/><rect x="4" y="6" width="40" height="36" rx="9" fill="none" stroke="#2e3040" stroke-width="1.5"/>` +
       `<path d="M24 24c-2.6-3.4-4.8-5.2-7.4-5.2a5.2 5.2 0 0 0 0 10.4c2.6 0 4.8-1.8 7.4-5.2s4.8-5.2 7.4-5.2a5.2 5.2 0 0 1 0 10.4c-2.6 0-4.8-1.8-7.4-5.2z" fill="none" stroke="url(#axgi)" stroke-width="3" stroke-linecap="round"/>`,
+    /* Lab Portal: app-launcher grid of four tiles with a key */
+    portal: `<rect x="4" y="6" width="40" height="36" rx="9" fill="#1662dd"/><rect x="4" y="6" width="40" height="36" rx="9" fill="none" stroke="#6ea0ff" stroke-width="1.5"/>` +
+      `<rect x="11" y="13" width="10" height="10" rx="2.5" fill="#fff"/><rect x="27" y="13" width="10" height="10" rx="2.5" fill="#fff" fill-opacity=".75"/><rect x="11" y="27" width="10" height="10" rx="2.5" fill="#fff" fill-opacity=".75"/>` +
+      `<circle cx="30" cy="31" r="3.6" fill="none" stroke="#ffd25a" stroke-width="2.4"/><path d="M32.6 33.6l4.4 4.4M35 36l1.6-1.6" stroke="#ffd25a" stroke-width="2.4" stroke-linecap="round"/>`,
     app: `<rect x="6" y="6" width="36" height="36" rx="8" fill="#367bf0"/><path d="M16 24h16M24 16v16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
   };
   const icon = name => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${BIG[name] || BIG.app}</svg>`;
@@ -743,8 +747,8 @@
       <div class="gr-top"><span>${esc(S.host)}</span><span><span data-clock="date"></span> &nbsp; <b data-clock="time"></b></span><span>${i16('wifi')} ${i16('volume')} ${i16('power')}</span></div>
       ${mode === 'lock' ? `<div class="gr-big"><b data-clock="time"></b><span data-clock="date"></span></div>` : ''}
       <form class="gr-card">
-        <span class="avatar big">${esc(S.owner[0] || 'K')}</span>
-        <b class="gr-name">${esc(S.owner)}</b>
+        <span class="avatar big">${esc((S.loginName || S.owner)[0] || 'K')}</span>
+        <b class="gr-name">${esc(S.loginName || S.owner)}</b>
         <small>${esc(S.user)}@${esc(S.host)}</small>
         <button class="btn primary gr-go" type="submit">${mode === 'lock' ? 'Unlock' : 'Log In'}</button>
         <small class="gr-hint">Press Enter to continue · Session: Xfce</small>
@@ -770,7 +774,7 @@
   }
 
   function welcome() {
-    notify(`Welcome, ${S.owner.split(' ')[0]}`.replace('Welcome, Your', 'Welcome'), 'Double-click a desktop icon, open the menu (top left) or press <b>Ctrl+Alt+T</b> for a terminal.', 'logo', 8000);
+    notify(`Welcome, ${(S.loginName || S.owner).split(' ')[0]}`.replace('Welcome, Your', 'Welcome'), 'Double-click a desktop icon, open the menu (top left) or press <b>Ctrl+Alt+T</b> for a terminal.', 'logo', 8000);
   }
 
   /* ------------------------------------------------------------------

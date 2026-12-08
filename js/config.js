@@ -4,6 +4,7 @@
    ===================================================================== */
 window.SITE = {
   owner: 'G00834',
+  loginName: 'Guest',        // shown on the login / lock screen (generic, not your handle)
   user: 'kali',               // shown in prompt: user㉿host
   host: 'kali',
   role: 'Security Researcher · CTF Player · Developer',
@@ -103,6 +104,38 @@ connects anywhere. Not affiliated with the ARTEX project. Use tools like
 this only on systems you're authorised to test.
 
 Open \`artex.html\`, or type \`artex\` in the terminal.` },
+    { slug: 'lab-portal', name: 'lab-portal', year: 2026, tags: ['blue-team', 'identity', 'training'],
+      desc: 'An Okta-style portal of six simulated consoles (Workspace, GCP, GitHub, a SQL SIEM, macOS endpoints, AI agents) with 24 security operations labs.',
+      app: 'portal.html', appIcon: 'portal',
+      readme: `# lab-portal
+
+A launcher of simulated consoles for one fictional company, Halcyon
+Labs, so you can practise security operations work without a real
+tenant. The incidents connect across consoles: a token leaked on
+GitHub, a CI compromise, a stolen GCP key, a phished CFO and an
+infostealer all show up in the SIEM.
+
+## Consoles and labs
+- Google Workspace Admin: users, Gmail, Drive, alert center,
+  investigation tool, 2SV, OAuth apps (5 labs)
+- Google Cloud: IAM, service account keys, org policies, buckets,
+  VMs, firewall, Logs Explorer, Security Command Center (4 labs)
+- GitHub org: secret scanning, Dependabot triage, tokens, installed
+  apps, branch protection, Actions settings, audit log (5 labs)
+- SIEM (SQL): hunts and detections over every source, with a small
+  SQL engine, dashboards and source onboarding (4 labs)
+- Endpoints (macOS): MDM profiles, EDR alert with process tree,
+  isolation, osquery live queries (3 labs)
+- AI agents & MCP: server credentials, tool policies, human approvals,
+  skills and a prompt-injection trace (3 labs)
+
+Every page has a "security engineer's view" note you can toggle.
+
+All data is fictional (.example domains, documentation IP ranges) and
+nothing connects anywhere. Not affiliated with Google, GitHub or any
+vendor named.
+
+Open \`portal.html\`, or type \`portal\` in the terminal.` },
     { slug: 'cyber-explained', name: 'cyber-explained', year: 2026, tags: ['education', 'appsec', 'interactive'],
       desc: 'Fun, interactive one-page explainers for 25 security topics, from WAFs to zero trust and purple teaming.',
       explainers: true,   // adds one file per SITE.explainers topic (see below)
@@ -503,6 +536,7 @@ SITE.apps = [
   { id: 'about',    name: 'whoami',           desc: 'About me (about.md)',            icon: 'md',          href: 'about.html',                 cats: ['fav', '01'] },
   { id: 'projects', name: 'Projects',         desc: 'Things I built and broke',       icon: 'folder-code', href: 'files.html?path=~/Projects', cats: ['fav', '03'] },
   { id: 'architect', name: 'Security Architect', desc: 'Build & attack security architectures', icon: 'architect', href: 'architect.html', cats: ['fav', '02', 'usual'] },
+  { id: 'portal',   name: 'Lab Portal', desc: 'Practise in simulated admin consoles', icon: 'portal', href: 'portal.html', cats: ['fav', '02', 'usual'] },
   { id: 'artex',    name: 'ARTEX (design study)', desc: 'How an AI pentest tool is set up', icon: 'artex', href: 'artex.html', cats: ['fav', '02'] },
   { id: 'explained', name: 'Cyber Explained',  desc: 'Security topics in one fun page', icon: 'browser',     href: 'explained.html',             cats: ['fav', '03', 'usual'] },
   { id: 'skills',   name: 'Task Manager',     desc: 'Skills: running processes',      icon: 'monitor',     href: 'skills.html',                cats: ['fav', '02', 'sys'] },
@@ -544,6 +578,7 @@ SITE.desktop = [
   { name: 'Cyber Explained', icon: 'explained', href: 'explained.html',         group: 2 },
   { name: 'Security Architect', icon: 'architect', href: 'architect.html',      group: 2 },
   { name: 'ARTEX',       icon: 'artex',       href: 'artex.html',                 group: 2 },
+  { name: 'Lab Portal',  icon: 'portal',      href: 'portal.html',                group: 2 },
 ];
 
 /* =====================================================================

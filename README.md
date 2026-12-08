@@ -29,6 +29,7 @@ Almost everything lives in **`js/config.js`**:
 | `explained.html?topic=waf` | Web browser; "cyber-explained" one-page topic explainers (list in `SITE.explainers`, one file per topic in `js/explainers/`) |
 | `architect.html?sample=dmz` | Security Architect: drag-and-drop security architecture builder with a live review and attack simulations (parts, zones and samples in `js/architect-data.js`) |
 | `artex.html?page=tasks&task=t-acme-web` | ARTEX design study: a static model of the ARTEX AI-pentest web UI, with guides on how it's set up and configured (fictional data in `js/artex-data.js`) |
+| `portal.html#/gws/home` | Lab Portal: Okta-style launcher of six simulated consoles with labs: Workspace, GCP, GitHub, SQL SIEM, macOS endpoints, AI agents/MCP. Core in `js/portal.js`, one `js/lab-*.js` per console |
 | `contact.html` | Mail compose (opens the visitor's mail app) |
 | `terminal.html?run=cmd` | Terminal (`help` lists commands) |
 
